@@ -1,0 +1,5 @@
+#!/bin/sh
+# gitignore kecil untuk repo ini
+*.log
+out/
+.DS_Store

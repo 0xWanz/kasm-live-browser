@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# chromium-browser — wrapper yang dipanggil startup Kasm.
+# Fungsi:
+#   1. jalankan fwd.py 9223 -> 9222 agar CDP bisa diakses agent dari luar container
+#   2. load semua ekstensi di /home/kasm-user/extensions/*/ (yang punya manifest.json)
+#   3. start Google Chrome dengan --remote-debugging-port=9222 dan satu profile bersama
+EXT_DIR=/home/kasm-user/extensions
+mkdir -p "$EXT_DIR"
+
+# pastikan hanya satu instance Chrome
+if ! pgrep -f 'google-chrome|chromium' > /dev/null; then
+  rm -f "$HOME"/.config/google-chrome/Singleton* "$HOME"/.config/chromium/Singleton*
+fi
+
+# CDP forwarder (9223 eksternal -> 9222 Chrome)
+nohup python3 /opt/fwd.py 9223 9222 >>/tmp/fwd.log 2>&1 &
+
+# kumpulkan ekstensi yang ada
+EXT_ARGS=""
+for d in "$EXT_DIR"/*/; do
+  [ -f "${d}manifest.json" ] && EXT_ARGS="$EXT_ARGS --load-extension=${d%/}"
+done
+
+mkdir -p /home/kasm-user/profiles
+BIN=/opt/google/chrome/google-chrome
+[ -x "$BIN" ] || BIN=/usr/bin/chromium-browser-orig
+
+echo "binary:$BIN ext:$EXT_ARGS"
+exec "$BIN" \
+  --password-store=basic \
+  --no-sandbox \
+  --ignore-gpu-blocklist \
+  --user-data-dir=/home/kasm-user/profiles/main \
+  --no-first-run \
+  --remote-debugging-port=9222 \
+  $EXT_ARGS \
+  --simulate-outdated-no-au='Tue, 31 Dec 2099 23:59:59 GMT' \
+  "$@"
