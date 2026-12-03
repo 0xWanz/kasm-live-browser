@@ -10,12 +10,16 @@ Quick setup: **Google Chrome di dalam KasmVNC (Docker)** yang bisa diakses lewat
 | CDP untuk agent | `http://<TAILSCALE_IP>:9223` | Chrome DevTools Protocol, forward ke Chrome `9222` di dalam container |
 
 ## Instalasi cepat
+```bash
+curl -fsSL https://get.docker.com | sh
+```
 
 ```bash
-git clone https://github.com/<USER>/kasm-live-browser.git
+git clone https://github.com/0xWanz/kasm-live-browser.git
 cd kasm-live-browser
-
-VNC_PW=passwordku ./setup.sh
+```
+```bash
+VNC_PW=12345678 ./setup.sh
 ```
 
 Script otomatis:
